@@ -1,0 +1,15 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+/staticfiles/
+/media/
+workspace/*
+!workspace/.gitkeep
+/data/*
+!data/.gitkeep
+*.log
+.DS_Store

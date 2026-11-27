@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ошибка авторизации — Quick Chat{% endblock %}
+{% block content %}
+<section class="qc-auth-page">
+  <div class="qc-auth-card">
+    <div class="qc-auth-brand"><img src="{% static 'images/logo.png' %}" alt="Quick Chat"></div>
+    <h1 class="qc-auth-title">Не удалось войти</h1>
+    <p class="qc-auth-desc">Поставщик учётной записи не завершил авторизацию. Проверь OAuth Client ID, Client Secret и Callback URL в настройках Google или GitHub.</p>
+    {% if auth_error %}<div class="qc-auth-error">{{ auth_error }}</div>{% endif %}
+    <div class="qc-auth-actions"><a class="qc-auth-primary" href="{% url 'login' %}">Вернуться ко входу</a></div>
+  </div>
+</section>
+{% endblock %}

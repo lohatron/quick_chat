@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Беседы — Quick Chat{% endblock %}
+{% block content %}
+<section class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[.18em] text-secondary">ЛИЧНОЕ ПРОСТРАНСТВО</p>
+      <h1 class="text-3xl md:text-4xl font-extrabold mt-2 tracking-tight">Ваши беседы<span class="gradient-text">.</span></h1>
+      <p class="muted mt-2 text-sm">Каждый диалог хранит свою историю и контекст.</p>
+    </div>
+    <form method="post" action="{% url 'conversation_create' %}">{% csrf_token %}<button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Новая беседа</button></form>
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-3">
+    <div class="glass hover-3d rounded-2xl p-4 border border-primary/15">
+      <div class="flex items-center justify-between"><span class="text-xs muted">Всего бесед</span><span class="w-9 h-9 rounded-xl grid place-items-center bg-primary/15 text-primary"><i data-lucide="messages-square" class="w-4 h-4"></i></span></div>
+      <p class="text-3xl font-extrabold mt-3">{{ total }}<span class="text-sm muted font-medium"> / {{ limit }}</span></p>
+      <progress class="progress progress-primary w-full mt-3" value="{{ total }}" max="{{ limit }}"></progress>
+    </div>
+    <div class="glass hover-3d rounded-2xl p-4 border border-info/15">
+      <div class="flex items-center justify-between"><span class="text-xs muted">Активные</span><span class="w-9 h-9 rounded-xl grid place-items-center bg-info/15 text-info"><i data-lucide="message-circle" class="w-4 h-4"></i></span></div>
+      <p class="text-3xl font-extrabold mt-3">{{ active_count }}</p>
+      <p class="text-xs muted mt-3">Беседы, которые не находятся в архиве</p>
+    </div>
+    <div class="glass hover-3d rounded-2xl p-4 border border-success/15">
+      <div class="flex items-center justify-between"><span class="text-xs muted">Ваш аккаунт</span><span class="w-9 h-9 rounded-xl grid place-items-center bg-success/15 text-success"><i data-lucide="shield-check" class="w-4 h-4"></i></span></div>
+      <p class="text-sm font-bold mt-4 truncate">{{ request.user.email }}</p>
+      <p class="text-xs muted mt-2">Личные данные изолированы</p>
+    </div>
+  </div>
+
+  {% if active_ads %}{% for ad in active_ads %}<a href="{{ ad.destination_url }}" target="_blank" rel="noopener noreferrer sponsored" class="glass hover-3d rounded-2xl p-4 flex gap-4 items-center border border-primary/20"><span class="badge badge-outline">Реклама</span><div class="min-w-0 flex-1"><p class="font-semibold">{{ ad.title }}</p><p class="text-sm muted">{{ ad.body }}</p></div><i data-lucide="external-link" class="w-4 h-4"></i></a>{% endfor %}{% endif %}
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <form method="get" class="flex flex-1 flex-wrap gap-2 min-w-0">
+      <label class="input input-bordered flex-1 min-w-[190px] gap-2 bg-base-300/30"><i data-lucide="search" class="w-4 h-4 opacity-60"></i><input name="q" value="{{ query }}" placeholder="Найти беседу…" aria-label="Поиск по беседам"></label>
+      <select name="view" class="select select-bordered bg-base-300/30" aria-label="Фильтр бесед"><option value="active" {% if state == 'active' %}selected{% endif %}>Активные</option><option value="archived" {% if state == 'archived' %}selected{% endif %}>Архив</option><option value="all" {% if state == 'all' %}selected{% endif %}>Все</option></select>
+      <button class="btn btn-ghost">Найти</button>
+    </form>
+  </div>
+
+  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+    {% for convo in conversations %}
+      <a href="{% url 'conversation' convo.pk %}" class="glass hover-3d group rounded-2xl p-4 border border-base-content/10 hover:border-primary/40 transition min-w-0">
+        <div class="flex items-start justify-between gap-3">
+          <span class="w-10 h-10 rounded-xl grid place-items-center bg-primary/15 text-primary group-hover:scale-105 transition"><i data-lucide="message-square" class="w-5 h-5"></i></span>
+          <div class="flex items-center gap-1">{% if convo.pinned %}<span class="badge badge-secondary badge-sm">Закреплена</span>{% endif %}{% if convo.archived %}<span class="badge badge-ghost badge-sm">Архив</span>{% endif %}</div>
+        </div>
+        <h2 class="font-bold text-sm mt-4 truncate group-hover:text-primary transition">{{ convo.title }}</h2>
+        <p class="text-xs muted mt-2">{{ convo.updated_at|date:'d.m.Y · H:i' }} <span class="mx-1">·</span> {{ convo.messages.count }} сообщ.</p>
+        <div class="mt-4 flex items-center justify-between text-xs"><span class="muted">Открыть диалог</span><span class="w-7 h-7 rounded-lg grid place-items-center bg-base-200/70 group-hover:bg-primary/20 group-hover:text-primary transition"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span></div>
+      </a>
+    {% empty %}
+      <div class="glass rounded-2xl p-8 text-center md:col-span-2 xl:col-span-3">
+        <div class="w-14 h-14 rounded-2xl mx-auto grid place-items-center bg-primary/15 text-primary"><i data-lucide="messages-square" class="w-6 h-6"></i></div>
+        <h2 class="font-bold text-lg mt-4">Беседы не найдены</h2>
+        <p class="muted text-sm mt-2">Измените фильтр или создайте новый диалог.</p>
+        <form method="post" action="{% url 'conversation_create' %}" class="mt-4">{% csrf_token %}<button class="btn btn-primary btn-sm">Создать беседу</button></form>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

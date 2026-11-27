@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static socialaccount %}
+{% block title %}Вход — Quick Chat{% endblock %}
+{% block content %}
+<section class="qc-auth-page">
+  <div class="qc-auth-card">
+    <div class="qc-auth-brand"><img src="{% static 'images/logo.png' %}" alt="Quick Chat"></div>
+    <h1 class="qc-auth-title">Войти в Quick Chat</h1>
+    <p class="qc-auth-desc">Используй Google или GitHub. Quick Chat автоматически создаст аккаунт при первом входе — отдельный пароль не нужен.</p>
+    <div class="qc-provider-list">
+      {% if oauth_google_ready %}
+        <form method="post" action="{% provider_login_url 'google' process='login' %}">{% csrf_token %}<button class="qc-provider-button" type="submit"><span class="qc-provider-icon" aria-hidden="true">G</span>Продолжить с Google</button></form>
+      {% else %}
+        <div class="qc-provider-disabled">Google пока не настроен: добавьте GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET</div>
+      {% endif %}
+      {% if oauth_github_ready %}
+        <form method="post" action="{% provider_login_url 'github' process='login' %}">{% csrf_token %}<button class="qc-provider-button qc-github" type="submit"><span class="qc-provider-icon" aria-hidden="true">GH</span>Продолжить с GitHub</button></form>
+      {% else %}
+        <div class="qc-provider-disabled">GitHub пока не настроен: добавьте GITHUB_CLIENT_ID и GITHUB_CLIENT_SECRET</div>
+      {% endif %}
+    </div>
+    <p class="qc-auth-note">После подтверждения у выбранного провайдера Quick Chat создаст профиль и откроет последнюю активную беседу. Пароль от Google или GitHub нам не передаётся.</p>
+    <p class="qc-auth-small">Продолжая, ты используешь выбранную внешнюю учётную запись для входа в Quick Chat.</p>
+  </div>
+</section>
+{% endblock %}

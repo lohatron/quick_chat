@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Настройки — Quick Chat{% endblock %}
+{% block content %}
+<div class="qc-settings-layout">
+  <aside class="qc-settings-nav glass">
+    <div class="qc-settings-nav-title"><i data-lucide="settings-2"></i><span>Центр настроек</span></div>
+    <a href="#appearance" class="qc-settings-nav-link is-active"><i data-lucide="palette"></i>Внешний вид</a>
+    <a href="#interface" class="qc-settings-nav-link"><i data-lucide="panels-top-left"></i>Интерфейс</a>
+    <a href="#assistant" class="qc-settings-nav-link"><i data-lucide="bot"></i>Ассистент</a>
+    <a href="#account" class="qc-settings-nav-link"><i data-lucide="shield-check"></i>Аккаунт</a>
+    <a href="#storage" class="qc-settings-nav-link"><i data-lucide="hard-drive"></i>Хранилище</a>
+    <div class="qc-settings-nav-note"><i data-lucide="sparkles"></i><span>Изменения внешнего вида можно предварительно посмотреть сразу. Для сохранения нажми кнопку внизу.</span></div>
+  </aside>
+
+  <section class="qc-settings-content">
+    <header class="qc-page-heading">
+      <div class="qc-eyebrow"><span class="qc-eyebrow-dot"></span>ПЕРСОНАЛИЗАЦИЯ WORKSPACE</div>
+      <h1>Настройки <span class="gradient-text">Quick Chat</span></h1>
+      <p>Настрой темы, поведение интерфейса и способ работы ассистента.</p>
+    </header>
+
+    <form method="post" class="qc-settings-form">
+      {% csrf_token %}
+      <section class="qc-settings-card" id="appearance">
+        <div class="qc-section-heading"><span class="qc-section-icon"><i data-lucide="palette"></i></span><div><h2>Цветовая тема</h2><p>Выбери атмосферу рабочего пространства.</p></div></div>
+        <div class="qc-theme-grid">
+          {% for value,label in form.theme.field.choices %}
+            <label class="qc-theme-option theme-{{ value }} {% if form.theme.value == value %}is-selected{% endif %}">
+              <input type="radio" name="theme" value="{{ value }}" {% if form.theme.value == value %}checked{% endif %}>
+              <span class="qc-theme-preview" aria-hidden="true"><span></span><span></span><span></span><i></i></span>
+              <span class="qc-theme-copy"><strong>{{ label }}</strong><small>{% if value == 'dark-orange' %}Тёплый тёмный интерфейс{% elif value == 'light-orange' %}Светлый, мягкий контраст{% elif value == 'midnight' %}Холодные синие оттенки{% elif value == 'graphite' %}Нейтральный графит{% elif value == 'forest' %}Глубокий зелёный{% elif value == 'rose' %}Тёмная розово-сливовая гамма{% elif value == 'ocean' %}Морской сине-бирюзовый{% else %}Подстраивается под устройство{% endif %}</small></span>
+              <span class="qc-theme-check"><i data-lucide="check"></i></span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if form.theme.errors %}<p class="qc-field-error">{{ form.theme.errors|join:', ' }}</p>{% endif %}
+      </section>
+
+      <section class="qc-settings-card" id="interface">
+        <div class="qc-section-heading"><span class="qc-section-icon"><i data-lucide="panels-top-left"></i></span><div><h2>Поведение интерфейса</h2><p>Управляй движением, прозрачностью и плотностью элементов.</p></div></div>
+        <div class="qc-setting-list">
+          <label class="qc-setting-row"><span class="qc-setting-symbol"><i data-lucide="move"></i></span><span class="qc-setting-copy"><strong>Плавные анимации</strong><small>Переходы, появление карточек и реакции на нажатия.</small></span><input type="checkbox" name="animations_enabled" class="toggle toggle-primary qc-setting-toggle" data-appearance-setting="animations" {% if form.animations_enabled.value %}checked{% endif %}></label>
+          <label class="qc-setting-row"><span class="qc-setting-symbol"><i data-lucide="layers-2"></i></span><span class="qc-setting-copy"><strong>Стеклянные поверхности</strong><small>Полупрозрачные панели, мягкий blur и светлые контуры.</small></span><input type="checkbox" name="glass_effects_enabled" class="toggle toggle-primary qc-setting-toggle" data-appearance-setting="glass" {% if form.glass_effects_enabled.value %}checked{% endif %}></label>
+          <label class="qc-setting-row"><span class="qc-setting-symbol"><i data-lucide="rows-3"></i></span><span class="qc-setting-copy"><strong>Компактный интерфейс</strong><small>Меньше промежутков и более плотное расположение элементов.</small></span><input type="checkbox" name="compact_mode" class="toggle toggle-primary qc-setting-toggle" data-appearance-setting="compact" {% if form.compact_mode.value %}checked{% endif %}></label>
+          <label class="qc-setting-row"><span class="qc-setting-symbol"><i data-lucide="clock-3"></i></span><span class="qc-setting-copy"><strong>Время сообщений</strong><small>Показывать дату и время рядом с сообщениями.</small></span><input type="checkbox" name="show_timestamps" class="toggle toggle-primary qc-setting-toggle" data-appearance-setting="timestamps" {% if form.show_timestamps.value %}checked{% endif %}></label>
+        </div>
+      </section>
+
+      <section class="qc-settings-card" id="assistant">
+        <div class="qc-section-heading"><span class="qc-section-icon"><i data-lucide="bot"></i></span><div><h2>Поведение ассистента</h2><p>Задай формат и язык ответов.</p></div></div>
+        <div class="qc-settings-fields">
+          <div class="qc-form-field"><label for="{{ form.response_style.id_for_label }}">Стиль ответа</label>{{ form.response_style }}<small>Краткий — меньше пояснений; подробный — больше шагов и контекста.</small>{% for error in form.response_style.errors %}<span class="qc-field-error">{{ error }}</span>{% endfor %}</div>
+          <div class="qc-form-field"><label for="{{ form.preferred_language.id_for_label }}">Язык ответа</label>{{ form.preferred_language }}<small>Автоматический режим ориентируется на язык твоего сообщения.</small>{% for error in form.preferred_language.errors %}<span class="qc-field-error">{{ error }}</span>{% endfor %}</div>
+        </div>
+        <label class="qc-setting-row qc-setting-row-standalone"><span class="qc-setting-symbol"><i data-lucide="globe-2"></i></span><span class="qc-setting-copy"><strong>Веб-поиск</strong><small>Разрешить ассистенту использовать поиск для запросов, где важна актуальная информация.</small></span>{{ form.web_search }}</label>
+      </section>
+
+      <div class="qc-settings-savebar"><span><i data-lucide="info"></i> Изменения сохраняются в профиле после нажатия кнопки.</span><button class="btn btn-primary qc-save-button" type="submit"><i data-lucide="save" class="w-4 h-4"></i>Сохранить настройки</button></div>
+    </form>
+
+      <section class="qc-settings-card" id="account">
+        <div class="qc-section-heading"><span class="qc-section-icon"><i data-lucide="shield-check"></i></span><div><h2>Аккаунт и безопасность</h2><p>Основные сведения о входе и профиле.</p></div></div>
+        <div class="qc-account-summary"><div class="qc-account-avatar">{{ request.user.email|first|upper }}</div><div class="qc-account-details"><strong>{{ request.user.display_name|default:'Пользователь Quick Chat' }}</strong><span>{{ request.user.email }}</span><small>Аккаунт создан {{ request.user.date_joined|date:'d.m.Y' }}</small></div><span class="qc-security-pill"><i data-lucide="lock-keyhole"></i> Защищённый вход</span></div>
+        <div class="qc-account-actions"><span>Для входа используются подключённые поставщики OAuth — Google или GitHub.</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit"><i data-lucide="log-out" class="w-4 h-4"></i>Выйти из аккаунта</button></form></div>
+      </section>
+
+      <section class="qc-settings-card" id="storage">
+        <div class="qc-section-heading"><span class="qc-section-icon"><i data-lucide="hard-drive"></i></span><div><h2>Файловое пространство</h2><p>Контроль использования личного рабочего пространства.</p></div></div>
+        <div class="qc-storage-overview"><div><strong>{{ usage.used|filesizeformat }}</strong><span>использовано</span></div><div class="qc-storage-total"><strong>{{ usage.limit|filesizeformat }}</strong><span>доступный лимит</span></div></div>
+        <progress class="progress progress-primary qc-storage-progress" value="{{ usage.used }}" max="{{ usage.limit }}"></progress>
+        <a href="{% url 'files' %}" class="qc-inline-link">Открыть менеджер файлов <i data-lucide="arrow-up-right"></i></a>
+      </section>
+
+  </section>
+</div>
+{% endblock %}

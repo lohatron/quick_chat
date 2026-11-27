@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quick Chat — личное ИИ-пространство{% endblock %}
+{% block content %}
+<div class="qc-home-page">
+  <section class="qc-home-hero">
+    <div class="qc-home-hero-copy">
+      <div class="qc-home-kicker"><span class="qc-live-dot"></span><i data-lucide="sparkles"></i> Единое пространство для работы с ИИ</div>
+      <h1>Думай шире.<br><span class="qc-orange-gradient">Создавай быстрее.</span></h1>
+      <p class="qc-home-lead">Quick Chat объединяет контекстные беседы, работу с документами и веб-поиск в одном личном пространстве. От первого вопроса — до готового результата.</p>
+      <div class="qc-home-actions"><a href="{% url 'login' %}" class="btn btn-primary btn-lg qc-home-primary">Начать работу <i data-lucide="arrow-up-right"></i></a><a href="#capabilities" class="btn btn-ghost btn-lg qc-home-secondary">Изучить возможности <i data-lucide="arrow-down"></i></a></div>
+      <div class="qc-home-proof"><span><i data-lucide="lock-keyhole"></i> Личный аккаунт</span><span><i data-lucide="files"></i> Работа с файлами</span><span><i data-lucide="globe"></i> Веб-поиск</span></div>
+    </div>
+    <div class="qc-home-visual">
+      <div class="qc-orbit qc-orbit-one"></div><div class="qc-orbit qc-orbit-two"></div><div class="qc-home-glow"></div>
+      <div class="qc-demo-window">
+        <div class="qc-demo-top"><div class="qc-demo-lights"><i></i><i></i><i></i></div><span>QUICK CHAT / WORKSPACE</span><i data-lucide="ellipsis"></i></div>
+        <div class="qc-demo-brand"><div class="qc-demo-logo"><img src="{% static 'images/logo.png' %}" alt="Логотип Quick Chat"></div><div><strong>Ваш ИИ-помощник</strong><small><span class="qc-live-dot"></span> Готов к работе</small></div><span class="qc-demo-chip">AI</span></div>
+        <div class="qc-demo-message qc-demo-user"><span>Собери план проекта и оформи его в таблицу.</span><i data-lucide="arrow-up-right"></i></div>
+        <div class="qc-demo-response"><div class="qc-demo-response-head"><span><i data-lucide="sparkles"></i> Quick Chat</span><small>Ответ подготовлен</small></div><p>План можно разделить на этапы, сроки и контрольные точки. Для удобства результат оформляется структурированно.</p><div class="qc-demo-table"><div><b>Этап</b><b>Результат</b></div><div><span>Исследование</span><span class="qc-demo-status">Готово</span></div><div><span>Планирование</span><span class="qc-demo-status is-progress">В работе</span></div><div><span>Реализация</span><span class="qc-demo-status is-next">Далее</span></div></div></div>
+        <div class="qc-demo-composer"><span>Напишите сообщение...</span><i data-lucide="paperclip"></i><i data-lucide="arrow-up"></i></div>
+      </div>
+      <div class="qc-float-card qc-float-card-a"><i data-lucide="file-spreadsheet"></i><span><b>Office-файлы</b><small>Создание и анализ</small></span></div>
+      <div class="qc-float-card qc-float-card-b"><i data-lucide="search-check"></i><span><b>Веб-поиск</b><small>Работа с источниками</small></span></div>
+    </div>
+  </section>
+
+  <section class="qc-home-stats" aria-label="Основные возможности">
+    <div><strong>01</strong><span>Контекстные беседы</span></div><div><strong>02</strong><span>Файловые инструменты</span></div><div><strong>03</strong><span>Веб-поиск</span></div><div><strong>04</strong><span>Личный workspace</span></div>
+  </section>
+
+  <section class="qc-home-section" id="capabilities">
+    <div class="qc-home-section-heading"><div><div class="qc-eyebrow">ВОЗМОЖНОСТИ</div><h2>Инструменты, которые<br><span class="qc-orange-gradient">работают вместе.</span></h2></div><p>Не просто окно для сообщений. Это набор инструментов для исследования, создания и организации результата.</p></div>
+    <div class="qc-feature-grid">
+      <article class="qc-feature-card qc-feature-large"><span class="qc-feature-icon"><i data-lucide="messages-square"></i></span><span class="qc-feature-index">01 / CONVERSATIONS</span><h3>Контекстные беседы</h3><p>Отдельные диалоги сохраняют собственную историю. Можно искать беседы, закреплять важные и переносить завершённые в архив.</p><div class="qc-feature-decoration qc-feature-chat-lines"><i></i><i></i><i></i></div></article>
+      <article class="qc-feature-card"><span class="qc-feature-icon"><i data-lucide="file-stack"></i></span><span class="qc-feature-index">02 / DOCUMENTS</span><h3>Документы и файлы</h3><p>Загружай материалы для анализа и создавай офисные документы, таблицы, презентации и PDF.</p><div class="qc-feature-decoration qc-feature-file"><i data-lucide="file-check-2"></i></div></article>
+      <article class="qc-feature-card"><span class="qc-feature-icon"><i data-lucide="globe-2"></i></span><span class="qc-feature-index">03 / WEB</span><h3>Поиск в сети</h3><p>Используй веб-поиск для вопросов, где важны актуальные сведения и сравнение источников.</p><div class="qc-feature-decoration qc-feature-rings"></div></article>
+      <article class="qc-feature-card"><span class="qc-feature-icon"><i data-lucide="folder-kanban"></i></span><span class="qc-feature-index">04 / WORKSPACE</span><h3>Личное пространство</h3><p>Файлы и беседы организованы внутри пользовательского аккаунта, а не смешиваются с чужими данными.</p></article>
+      <article class="qc-feature-card"><span class="qc-feature-icon"><i data-lucide="sliders-horizontal"></i></span><span class="qc-feature-index">05 / PERSONALIZATION</span><h3>Настраиваемый интерфейс</h3><p>Выбирай палитру, плотность интерфейса, анимации и визуальные эффекты под свой рабочий стиль.</p></article>
+      <article class="qc-feature-card"><span class="qc-feature-icon"><i data-lucide="shield-check"></i></span><span class="qc-feature-index">06 / ACCOUNT</span><h3>Единый защищённый вход</h3><p>Вход в личное пространство через подключённые аккаунты Google или GitHub.</p></article>
+    </div>
+  </section>
+
+  <section class="qc-home-workflow">
+    <div class="qc-home-section-heading"><div><div class="qc-eyebrow">РАБОЧИЙ ПРОЦЕСС</div><h2>От запроса к <span class="qc-orange-gradient">готовой работе.</span></h2></div><p>Сохраняй ход работы в одном диалоге и используй инструменты по мере необходимости.</p></div>
+    <div class="qc-workflow-grid"><div class="qc-workflow-step"><span>01</span><i data-lucide="message-square-text"></i><h3>Сформулируй задачу</h3><p>Опиши, что нужно исследовать, объяснить или подготовить.</p></div><div class="qc-workflow-step"><span>02</span><i data-lucide="paperclip"></i><h3>Добавь материалы</h3><p>Прикрепи документы или другие поддерживаемые файлы.</p></div><div class="qc-workflow-step"><span>03</span><i data-lucide="wand-sparkles"></i><h3>Уточни результат</h3><p>Продолжай разговор, уточняй детали и формат вывода.</p></div><div class="qc-workflow-step"><span>04</span><i data-lucide="download"></i><h3>Сохрани работу</h3><p>Используй полученный ответ или созданный файл.</p></div></div>
+  </section>
+
+  <section class="qc-home-faq">
+    <div class="qc-home-section-heading"><div><div class="qc-eyebrow">FAQ</div><h2>Частые <span class="qc-orange-gradient">вопросы.</span></h2></div><p>Коротко о начале работы с Quick Chat.</p></div>
+    <div class="qc-faq-list"><details><summary>Как войти в Quick Chat?<i data-lucide="chevron-down"></i></summary><p>Открой страницу входа и выбери подключённый способ: Google или GitHub. После успешной авторизации откроется личное пространство.</p></details><details><summary>Можно ли прикреплять документы?<i data-lucide="chevron-down"></i></summary><p>Да. В окне беседы есть кнопка прикрепления файлов. Поддерживаемые типы и ограничения отображаются рядом с полем ввода.</p></details><details><summary>Где меняется оформление?<i data-lucide="chevron-down"></i></summary><p>После входа открой меню аккаунта → Настройки. Там можно выбрать тему, анимации и другие параметры интерфейса.</p></details></div>
+  </section>
+
+  <section class="qc-home-cta"><div class="qc-cta-orb"></div><div><div class="qc-eyebrow">READY WHEN YOU ARE</div><h2>Твоя следующая идея<br>начинается здесь.</h2><p>Открой Quick Chat и преврати задачу в понятный рабочий процесс.</p></div><a href="{% url 'login' %}" class="btn btn-primary btn-lg">Перейти к Quick Chat <i data-lucide="arrow-up-right"></i></a></section>
+</div>
+{% endblock %}

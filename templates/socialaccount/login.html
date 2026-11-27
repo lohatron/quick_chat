@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Подтверждение входа — Quick Chat{% endblock %}
+{% block content %}
+<section class="qc-auth-page">
+  <div class="qc-auth-card">
+    <div class="qc-auth-brand"><img src="{% static 'images/logo.png' %}" alt="Quick Chat"></div>
+    <h1 class="qc-auth-title">Подтверждение входа</h1>
+    <p class="qc-auth-desc">Ты собираешься войти в Quick Chat через <strong>{{ provider.name|default:"внешнюю учётную запись" }}</strong>.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+      <div class="qc-auth-actions">
+        <button class="qc-auth-primary" type="submit">Продолжить</button>
+        <a class="qc-auth-secondary" href="{% url 'login' %}">Отмена и возврат ко входу</a>
+      </div>
+    </form>
+    <p class="qc-auth-small">Подтверждение защищает вход от случайного запуска по внешней ссылке.</p>
+  </div>
+</section>
+{% endblock %}

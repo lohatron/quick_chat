@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ conversation.title }} — Quick Chat{% endblock %}
+{% block main_class %}chat-main{% endblock %}
+{% block content %}
+<div class="chat-page">
+  <section class="chat-panel">
+    <header class="chat-topline">
+      <div class="chat-title-wrap">
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 id="conversation-title" class="chat-title">{{ conversation.title }}</h1>
+          {% if conversation.pinned %}<i data-lucide="pin" class="w-3.5 h-3.5 text-secondary"></i>{% endif %}
+        </div>
+        <div class="chat-subtitle">
+          <span class="chat-model-pill"><i data-lucide="sparkles" class="w-3 h-3"></i> Gemini {{ model_name }}</span>
+          <span id="message-count">{{ message_count }} / {{ max_messages }} сообщений</span>
+        </div>
+      </div>
+      <div class="chat-top-actions">
+        <div class="qc-menu-root">
+          <button id="chat-actions-toggle" type="button" class="btn btn-ghost btn-sm btn-square" data-menu-toggle="chat-actions-menu" aria-controls="chat-actions-menu" aria-expanded="false" aria-label="Действия с беседой"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+          <div id="chat-actions-menu" class="qc-popover-menu qc-chat-actions-menu" data-menu-panel hidden>
+            <a href="{% url 'export_conversation' conversation.pk %}"><i data-lucide="download" class="w-4 h-4"></i>Экспортировать</a>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="pin"><button type="submit"><i data-lucide="pin" class="w-4 h-4"></i>{% if conversation.pinned %}Открепить{% else %}Закрепить{% endif %}</button></form>
+            <form method="post" class="qc-rename-form">{% csrf_token %}<input type="hidden" name="action" value="rename"><label for="rename-title">Название беседы</label><input id="rename-title" name="title" maxlength="120" value="{{ conversation.title }}"><button type="submit" class="is-primary">Переименовать</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="archive"><button type="submit"><i data-lucide="archive" class="w-4 h-4"></i>{% if conversation.archived %}Вернуть из архива{% else %}В архив{% endif %}</button></form>
+            <form method="post" onsubmit="return confirm('Удалить беседу без возможности восстановления?')"><input type="hidden" name="action" value="delete">{% csrf_token %}<button type="submit" class="is-danger"><i data-lucide="trash-2" class="w-4 h-4"></i>Удалить беседу</button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="chat-scroll" class="chat-scroll">
+      <div id="message-list" class="message-list">
+        {% if not chat_messages %}
+          <div id="chat-empty" class="chat-empty">
+            <div class="chat-empty-logo"><img src="{% static 'images/logo.png' %}" alt="Quick Chat — ИИ-ассистент"></div>
+            <h2>Что создадим сегодня?</h2>
+            <p>Я могу объяснять сложные темы, изучать информацию, анализировать файлы и готовить документы. Напишите задачу — начнём.</p>
+            <div class="prompt-grid">
+              <button class="prompt-card" data-prompt="Объясни тему простыми словами, приведи пример и кратко проверь, всё ли понятно."><span class="prompt-icon"><i data-lucide="book-open" class="w-4 h-4"></i></span><span><strong>Разобраться в теме</strong><small>Объяснение, примеры и вопросы</small></span></button>
+              <button class="prompt-card" data-prompt="Составь план проекта: этапы, задачи, сроки и риски. Оформи в таблицу."><span class="prompt-icon"><i data-lucide="list-checks" class="w-4 h-4"></i></span><span><strong>Спланировать проект</strong><small>Этапы и наглядная таблица</small></span></button>
+              <button class="prompt-card" data-prompt="Подготовь структуру документа по теме: "><span class="prompt-icon"><i data-lucide="file-text" class="w-4 h-4"></i></span><span><strong>Создать документ</strong><small>Word, Excel, PDF и презентации</small></span></button>
+              <button class="prompt-card" data-prompt="Найди актуальную информацию по теме и сравни надёжные источники: "><span class="prompt-icon"><i data-lucide="globe-2" class="w-4 h-4"></i></span><span><strong>Изучить информацию</strong><small>Поиск и сравнение источников</small></span></button>
+            </div>
+          </div>
+        {% endif %}
+        {% for item in chat_messages %}{% include 'partials/chat_message.html' with item=item %}{% endfor %}
+        {% if active_ads %}
+          <div class="max-w-2xl mx-auto w-full space-y-2">{% for ad in active_ads %}<a href="{{ ad.destination_url }}" target="_blank" rel="noopener noreferrer sponsored" class="block rounded-xl border border-primary/20 bg-primary/5 p-3"><span class="badge badge-outline badge-sm mb-1">Реклама</span><div class="font-semibold text-sm">{{ ad.title }}</div><p class="text-xs muted">{{ ad.body }}</p></a>{% endfor %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chat-composer-wrap">
+      <form method="post" action="{% url 'conversation' conversation.pk %}" enctype="multipart/form-data" id="chat-form" class="chat-composer">
+        {% csrf_token %}<input type="hidden" name="action" value="send">
+        <div id="file-preview" class="hidden flex flex-wrap gap-2 mb-2"></div>
+        <div class="composer-shell">
+          <textarea name="message" id="message-input" data-autogrow rows="1" maxlength="{{ max_message_length }}" placeholder="Напишите сообщение…" {% if message_count >= max_messages %}disabled{% endif %}></textarea>
+          <div class="composer-controls">
+            <div class="composer-left">
+              <label class="btn btn-ghost btn-sm btn-square" title="Прикрепить файлы"><i data-lucide="paperclip" class="w-4 h-4"></i><input id="attachments" type="file" name="attachments" multiple class="hidden" accept=".txt,.md,.py,.json,.csv,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.mp4"></label>
+              <span class="composer-hint">До 5 файлов · до {{ max_upload_mb }} МБ каждый</span>
+            </div>
+            <div class="composer-right"><span id="char-count" class="text-[10px] muted hidden sm:inline">0 / {{ max_message_length }}</span><button id="send-button" class="btn btn-primary btn-sm" type="submit" aria-label="Отправить" {% if message_count >= max_messages %}disabled{% endif %}><i data-lucide="arrow-up" class="w-4 h-4"></i></button></div>
+          </div>
+        </div>
+        <div class="composer-footnote">Enter — новая строка · Ctrl + Enter — отправить · Ответы ИИ могут содержать неточности</div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const input = document.getElementById('message-input');
+  const form = document.getElementById('chat-form');
+  const files = document.getElementById('attachments');
+  const preview = document.getElementById('file-preview');
+  const counter = document.getElementById('char-count');
+  const button = document.getElementById('send-button');
+  const list = document.getElementById('message-list');
+  const scroll = document.getElementById('chat-scroll');
+  if (!input || !form || !list) return;
+
+  const scrollBottom = () => { scroll.scrollTop = scroll.scrollHeight; };
+  const updateCounter = () => { counter.textContent = `${input.value.length} / ${input.maxLength}`; };
+  const showError = (message) => {
+    const notice = document.createElement('div');
+    notice.className = 'qc-toast is-error';
+    notice.setAttribute('role', 'alert');
+    const text = document.createElement('span'); text.className = 'qc-toast-message'; text.textContent = message;
+    const icon = document.createElement('span'); icon.className = 'qc-toast-icon'; icon.textContent = '!';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'qc-toast-close'; close.setAttribute('aria-label', 'Закрыть уведомление'); close.textContent = '×';
+    close.addEventListener('click', () => notice.remove());
+    notice.append(icon, text, close);
+    (document.getElementById('qc-toast-stack') || form).append(notice);
+    window.setTimeout(() => { notice.classList.add('is-leaving'); window.setTimeout(() => notice.remove(), 220); }, 6500);
+  };
+  const addPendingMessage = (text, fileNames) => {
+    document.getElementById('chat-empty')?.remove();
+    const article = document.createElement('article');
+    article.className = 'message-row message-user';
+    article.dataset.pending = 'user';
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar user-avatar';
+    avatar.textContent = 'Вы';
+    const stack = document.createElement('div');
+    stack.className = 'message-stack';
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    meta.textContent = 'Вы · отправка…';
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble user-bubble';
+    const body = document.createElement('div');
+    body.className = 'user-content';
+    body.textContent = text || 'Проанализируй прикреплённый файл.';
+    bubble.append(body);
+    if (fileNames.length) {
+      const names = document.createElement('div');
+      names.className = 'attachment-list';
+      fileNames.forEach(name => { const chip = document.createElement('span'); chip.className = 'attachment-chip'; chip.textContent = name; names.append(chip); });
+      bubble.append(names);
+    }
+    stack.append(meta, bubble);
+    article.append(avatar, stack);
+    list.append(article);
+    const typing = document.createElement('article');
+    typing.className = 'message-row';
+    typing.dataset.typing = 'true';
+    const logo = document.createElement('div');
+    logo.className = 'message-avatar assistant-avatar';
+    const img = document.createElement('img');
+    img.src = '{% static "images/logo.png" %}'; img.alt = 'Quick Chat'; logo.append(img);
+    const typingBubble = document.createElement('div');
+    typingBubble.className = 'typing-indicator';
+    typingBubble.innerHTML = '<i></i><i></i><i></i><span>Quick Chat думает</span>';
+    typing.append(logo, typingBubble);
+    list.append(typing);
+    scrollBottom();
+    return {article, typing};
+  };
+
+  updateCounter();
+  input.addEventListener('input', updateCounter);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); form.requestSubmit(); }
+  });
+  document.querySelectorAll('.prompt-card').forEach(card => card.addEventListener('click', () => {
+    input.value = card.dataset.prompt || '';
+    input.focus();
+    input.dispatchEvent(new Event('input'));
+  }));
+  files?.addEventListener('change', () => {
+    preview.innerHTML = '';
+    preview.classList.toggle('hidden', !files.files.length);
+    [...files.files].slice(0, 5).forEach(file => {
+      const chip = document.createElement('span'); chip.className = 'file-preview-chip';
+      const name = document.createElement('span'); name.textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} МБ`;
+      chip.append(name); preview.append(chip);
+    });
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const draft = input.value.trim();
+    const uploads = [...(files?.files || [])];
+    if (!draft && !uploads.length) { showError('Введите сообщение или прикрепите файл.'); return; }
+    if (uploads.length > 5) { showError('Можно прикрепить не более пяти файлов за один запрос.'); return; }
+    // Build FormData BEFORE disabling controls: disabled fields are omitted by browsers.
+    const payload = new FormData(form);
+    const pending = addPendingMessage(draft, uploads.map(file => file.name));
+    button.disabled = true;
+    button.innerHTML = '<span class="loading loading-spinner loading-xs"></span>';
+    input.disabled = true;
+    try {
+      const endpoint = form.getAttribute('action') || window.location.pathname;
+      const response = await fetch(endpoint, {
+        method: 'POST', body: payload,
+        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+      });
+      const responseText = await response.text();
+      let result;
+      try {
+        result = JSON.parse(responseText);
+      } catch (_) {
+        if (response.redirected) {
+          throw new Error('Сессия входа закончилась. Обновите страницу и войдите снова.');
+        }
+        const statusHint = response.status ? ` (HTTP ${response.status})` : '';
+        throw new Error(`Сервер вернул не JSON${statusHint}. Проверьте терминал Django: там должна быть исходная ошибка.`);
+      }
+      pending.article.remove();
+      pending.typing.remove();
+      if (!response.ok || !result.ok) throw new Error(result.error || `Не удалось отправить сообщение (HTTP ${response.status}).`);
+      list.insertAdjacentHTML('beforeend', result.html);
+      const title = document.getElementById('conversation-title');
+      if (title && result.title) title.textContent = result.title;
+      const count = document.getElementById('message-count');
+      if (count) count.textContent = `${result.message_count} / {{ max_messages }} сообщений`;
+      if (window.lucide) lucide.createIcons();
+      input.value = '';
+      if (files) files.value = '';
+      preview.innerHTML = ''; preview.classList.add('hidden');
+      updateCounter();
+      scrollBottom();
+    } catch (error) {
+      pending.article.remove(); pending.typing.remove();
+      showError(error.message || 'Ошибка соединения. Попробуйте ещё раз.');
+      input.value = draft;
+      updateCounter();
+    } finally {
+      input.disabled = false;
+      button.disabled = false;
+      button.innerHTML = '<i data-lucide="arrow-up" class="w-4 h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+      input.focus();
+    }
+  });
+  scrollBottom();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+/* Quick Chat authentication pages: locally served, CDN-independent styling. */
+.qc-auth-page{width:100%;min-height:62vh;display:flex;align-items:center;justify-content:center;padding:38px 0}
+.qc-auth-card{box-sizing:border-box;width:min(100%,480px);padding:34px;border:1px solid rgba(148,163,184,.2);border-radius:26px;background:linear-gradient(145deg,rgba(21,32,55,.97),rgba(10,17,32,.97));box-shadow:0 24px 80px rgba(0,0,0,.32);color:#edf3ff}
+.qc-auth-brand{width:58px;height:58px;margin:0 auto 19px;border-radius:18px;display:grid;place-items:center;background:rgba(108,135,255,.16);color:#a9bbff;font-size:25px;font-weight:800;letter-spacing:-1px}
+.qc-auth-title{margin:0;text-align:center;font-size:clamp(25px,5vw,31px);line-height:1.2;font-weight:750;letter-spacing:-.7px;color:#f4f7ff}
+.qc-auth-desc{margin:12px auto 26px;max-width:365px;text-align:center;color:#a8b6ce;font-size:14px;line-height:1.65}
+.qc-provider-list{display:grid;gap:12px}
+.qc-provider-button{box-sizing:border-box;min-height:54px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 17px;border:1px solid rgba(148,163,184,.28);border-radius:14px;background:#f8fafc;color:#182235;text-decoration:none;font-size:15px;font-weight:700;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.qc-provider-button:hover{transform:translateY(-1px);box-shadow:0 9px 24px rgba(0,0,0,.2);background:#fff}
+.qc-provider-button.qc-github{background:#202938;color:#f8fafc;border-color:#3d4a5e}
+.qc-provider-button.qc-github:hover{background:#2c394c}
+.qc-provider-button:focus-visible,.qc-auth-link:focus-visible{outline:3px solid #91a8ff;outline-offset:3px}
+.qc-provider-icon{width:21px;height:21px;display:inline-grid;place-items:center;flex:0 0 21px;font-size:20px;font-weight:800}
+.qc-provider-disabled{box-sizing:border-box;min-height:54px;width:100%;display:flex;align-items:center;justify-content:center;padding:12px 16px;border:1px dashed rgba(148,163,184,.3);border-radius:14px;color:#8291aa;font-size:14px;text-align:center}
+.qc-auth-note{margin:22px 0 0;padding:15px 16px;border:1px solid rgba(148,163,184,.14);border-radius:14px;background:rgba(148,163,184,.06);color:#a8b6ce;font-size:12px;line-height:1.65;text-align:center}
+.qc-auth-error{margin:0 0 18px;padding:13px 15px;border:1px solid rgba(248,113,113,.35);border-radius:13px;background:rgba(127,29,29,.2);color:#fecaca;font-size:13px;line-height:1.55}
+.qc-auth-actions{display:grid;gap:11px;margin-top:24px}
+.qc-auth-primary{min-height:50px;display:flex;align-items:center;justify-content:center;border:0;border-radius:13px;background:linear-gradient(100deg,#637fff,#5265e9);color:white;text-decoration:none;font-weight:750;font-size:15px;cursor:pointer}
+.qc-auth-secondary{display:flex;align-items:center;justify-content:center;min-height:42px;color:#b6c4df;text-decoration:none;font-size:13px}
+.qc-auth-secondary:hover{text-decoration:underline;color:#fff}
+.qc-auth-small{margin-top:20px;text-align:center;color:#8090aa;font-size:11px;line-height:1.6}
+.qc-auth-field{display:grid;gap:7px;margin:13px 0;color:#c7d2e6;font-size:13px}
+.qc-auth-field input{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid rgba(148,163,184,.28);border-radius:11px;background:#0b1426;color:#f3f6ff}
+.qc-auth-field ul{margin:5px 0 0;padding-left:18px;color:#fca5a5;font-size:12px}
+@media(max-width:520px){.qc-auth-page{min-height:56vh;padding:20px 0}.qc-auth-card{padding:25px 20px;border-radius:21px}}
+[data-theme="light"] .qc-auth-card{background:linear-gradient(145deg,#fff,#f4f7fd);border-color:rgba(100,116,139,.2);color:#172033;box-shadow:0 20px 65px rgba(31,50,90,.12)}
+[data-theme="light"] .qc-auth-title{color:#172033}
+[data-theme="light"] .qc-auth-desc,[data-theme="light"] .qc-auth-note{color:#5c6c84}
+[data-theme="light"] .qc-auth-note{background:#f4f7fc;border-color:#e0e7f1}
+[data-theme="light"] .qc-auth-secondary{color:#53627b}
+[data-theme="light"] .qc-provider-disabled{color:#74839b;border-color:#cbd5e1}
+
+.qc-provider-button:first-child .qc-provider-icon{color:#4285f4}
+.qc-provider-button.qc-github .qc-provider-icon{font-size:14px;letter-spacing:-.5px}
+.qc-auth-brand img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;border-radius:15px}
+.qc-provider-list form{margin:0}
+.qc-provider-button{font-family:inherit;cursor:pointer}
+.qc-provider-button:active{transform:translateY(0) scale(.99)}
+
+/* Auth surfaces inherit the selected Quick Chat palette. */
+.qc-auth-card { border-color:var(--qc-line, rgba(255,255,255,.2)); box-shadow:0 25px 80px rgba(0,0,0,.3), 0 0 30px var(--qc-glow,rgba(255,153,83,.16)), inset 0 1px rgba(255,255,255,.16); backdrop-filter:blur(24px); }
+.qc-auth-brand { background:var(--qc-accent-soft,rgba(239,135,61,.15)); box-shadow:0 0 26px var(--qc-glow,rgba(255,153,83,.18)); }
+.qc-auth-primary { background:linear-gradient(105deg,var(--qc-accent-2,#ffbd79),var(--qc-accent,#ef873d)); color:#251307; box-shadow:0 8px 25px var(--qc-glow,rgba(255,153,83,.2)); transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.qc-auth-primary:hover { transform:translateY(-2px); filter:brightness(1.06); box-shadow:0 13px 32px var(--qc-glow,rgba(255,153,83,.25)); }
+.qc-provider-button:hover { transform:translateY(-2px); }
+.qc-provider-button:active { transform:scale(.985); }

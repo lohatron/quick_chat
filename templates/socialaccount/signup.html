@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Завершение регистрации — Quick Chat{% endblock %}
+{% block content %}
+<section class="qc-auth-page">
+  <div class="qc-auth-card">
+    <div class="qc-auth-brand"><img src="{% static 'images/logo.png' %}" alt="Quick Chat"></div>
+    <h1 class="qc-auth-title">Завершение входа</h1>
+    <p class="qc-auth-desc">Проверь данные, полученные от {{ provider.name|default:"поставщика учётной записи" }}.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="qc-auth-error">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <label class="qc-auth-field">{{ field.label }}{{ field }}{% if field.errors %}{{ field.errors }}{% endif %}</label>
+      {% endfor %}
+      <div class="qc-auth-actions"><button class="qc-auth-primary" type="submit">Продолжить</button><a class="qc-auth-secondary" href="{% url 'login' %}">Вернуться ко входу</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load static quickchat_extras %}
+<article id="message-{{ item.pk }}" class="message-row {% if item.role == 'user' %}message-user{% else %}message-assistant{% endif %}">
+  {% if item.role == 'assistant' %}
+    <div class="message-avatar assistant-avatar"><img src="{% static 'images/logo.png' %}" alt="Quick Chat"></div>
+  {% else %}
+    <div class="message-avatar user-avatar"><i data-lucide="user-round" class="w-4 h-4"></i></div>
+  {% endif %}
+  <div class="message-stack">
+    <div class="message-meta">
+      <span class="font-semibold">{% if item.role == 'user' %}Вы{% else %}Quick Chat{% endif %}</span>
+      <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y H:i' }}</time>
+      {% if item.role == 'assistant' %}<span class="badge badge-success badge-outline badge-xs">ИИ</span>{% endif %}
+    </div>
+    <div class="message-bubble {% if item.role == 'user' %}user-bubble{% else %}assistant-bubble{% endif %}">
+      {% if item.role == 'assistant' %}
+        <div class="ai-content">{{ item.content|assistant_markdown }}</div>
+      {% else %}
+        <div class="user-content">{{ item.content|linebreaksbr }}</div>
+      {% endif %}
+    </div>
+    {% if item.attachments %}
+      <div class="attachment-list">
+        {% for file in item.attachments %}
+          <a href="{% url 'file_download' file.path %}" class="attachment-chip"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i><span>{{ file.name }}</span><small>{{ file.size|filesizeformat }}</small></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if item.role == 'assistant' %}
+      <div class="message-tools"><button class="btn btn-ghost btn-xs" data-copy-target="#message-{{ item.pk }} .ai-content" title="Скопировать ответ"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Копировать</span></button></div>
+    {% endif %}
+  </div>
+</article>

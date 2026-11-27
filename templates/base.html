@@ -1,0 +1,248 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-theme="{% if user_theme == 'light-orange' %}light{% else %}dark{% endif %}" data-qc-theme="{{ user_theme|default:'dark-orange' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a100b">
+  <meta name="description" content="Quick Chat — ИИ-ассистент, беседы, поиск и рабочее пространство.">
+  <title>{% block title %}Quick Chat{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" type="text/css">
+  <link rel="stylesheet" href="{% static 'css/quickchat-auth.css' %}">
+  <link rel="stylesheet" href="{% static 'css/quickchat-app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/quickchat-design-system.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="qc-body" data-theme-mode="{{ user_theme }}" data-motion="{% if user_animations %}on{% else %}off{% endif %}" data-glass="{% if user_glass %}on{% else %}off{% endif %}" data-density="{% if user_compact %}compact{% else %}comfortable{% endif %}" data-timestamps="{% if user_timestamps %}on{% else %}off{% endif %}">
+  <header class="qc-topbar">
+    <div class="qc-topbar-inner">
+      <div class="flex items-center gap-2 min-w-0">
+        {% if request.user.is_authenticated %}
+          <button id="sidebar-toggle" class="btn btn-ghost btn-square btn-sm qc-menu-toggle" type="button" aria-label="Открыть боковую панель" aria-expanded="false"><i data-lucide="panel-left" class="w-5 h-5"></i></button>
+        {% endif %}
+        <a href="{% url 'home' %}" class="qc-brand">
+          <img src="{% static 'images/logo.png' %}" alt="Quick Chat">
+          <span>Quick<span class="qc-brand-accent">Chat</span></span>
+        </a>
+        {% if request.user.is_authenticated %}<span class="qc-topbar-context hidden sm:inline-flex">AI workspace</span>{% endif %}
+      </div>
+      <nav class="flex items-center gap-1.5">
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'conversation_create' %}" class="inline-flex">{% csrf_token %}<button class="btn btn-primary btn-sm qc-new-chat"><i data-lucide="plus" class="w-4 h-4"></i><span class="hidden sm:inline">Новая беседа</span></button></form>
+          <div class="qc-menu-root">
+            <button id="account-menu-toggle" type="button" class="btn btn-ghost btn-circle btn-sm qc-account-button" data-menu-toggle="account-menu" aria-controls="account-menu" aria-expanded="false" aria-label="Меню аккаунта"><i data-lucide="user-round" class="w-4 h-4"></i></button>
+            <div id="account-menu" class="qc-popover-menu qc-account-menu" data-menu-panel hidden>
+              <div class="qc-menu-email">{{ request.user.email }}</div>
+              <a href="{% url 'settings' %}"><i data-lucide="settings" class="w-4 h-4"></i>Настройки</a>
+              <a href="{% url 'files' %}"><i data-lucide="folder" class="w-4 h-4"></i>Файлы</a>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit"><i data-lucide="log-out" class="w-4 h-4"></i>Выйти</button></form>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'advertisers' %}" class="btn btn-ghost btn-sm hidden sm:inline-flex">Рекламодателям</a>
+          <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Войти</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if request.user.is_authenticated %}
+    <div id="sidebar-backdrop" class="qc-drawer-backdrop" hidden></div>
+    <aside id="app-sidebar" class="qc-drawer" aria-hidden="true" aria-label="Основная навигация">
+      <div class="qc-drawer-head">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="{% static 'images/logo.png' %}" alt="" class="qc-drawer-logo">
+          <div class="min-w-0"><div class="font-bold tracking-tight">Quick Chat</div><div class="qc-drawer-subtitle">Личное пространство</div></div>
+        </div>
+        <button id="sidebar-close" class="btn btn-ghost btn-sm btn-square" aria-label="Закрыть панель"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form method="post" action="{% url 'conversation_create' %}" class="qc-drawer-create">{% csrf_token %}<button class="btn btn-primary w-full justify-start"><i data-lucide="plus" class="w-4 h-4"></i>Новая беседа</button></form>
+      <nav class="qc-drawer-nav">
+        <a href="{% url 'dashboard' %}" class="qc-drawer-link {% if request.path == '/app/' %}is-active{% endif %}"><i data-lucide="messages-square" class="w-4 h-4"></i>Все беседы</a>
+        <a href="{% url 'files' %}" class="qc-drawer-link {% if request.path|slice:':7' == '/files/' %}is-active{% endif %}"><i data-lucide="folder" class="w-4 h-4"></i>Файлы</a>
+        <a href="{% url 'settings' %}" class="qc-drawer-link {% if request.path == '/settings/' %}is-active{% endif %}"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Настройки</a>
+      </nav>
+      <div class="qc-drawer-section-title"><span>Недавние беседы</span><a href="{% url 'dashboard' %}">Все</a></div>
+      <div class="qc-drawer-recent">
+        {% for convo in recent_conversations %}
+          <a href="{% url 'conversation' convo.pk %}" class="qc-recent-link" title="{{ convo.title }}">
+            <i data-lucide="message-square" class="w-4 h-4"></i><span>{{ convo.title }}</span>{% if convo.pinned %}<i data-lucide="pin" class="w-3 h-3 qc-pin-icon"></i>{% endif %}
+          </a>
+        {% empty %}<p class="qc-drawer-empty">Пока нет сохранённых бесед.</p>{% endfor %}
+      </div>
+      <div class="qc-drawer-bottom">
+        <div class="qc-storage-card">
+          <div class="flex items-center justify-between gap-2"><span>Файловое пространство</span><i data-lucide="database" class="w-4 h-4"></i></div>
+          <a href="{% url 'files' %}" class="qc-storage-link">Управлять файлами <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+        </div>
+        <div class="qc-user-row"><div class="qc-user-avatar">{{ request.user.email|first|upper }}</div><div class="min-w-0 flex-1"><div class="qc-user-name">{{ request.user.display_name|default:request.user.email }}</div><div class="qc-user-email">{{ request.user.email }}</div></div><a href="{% url 'settings' %}" class="btn btn-ghost btn-sm btn-square" aria-label="Настройки"><i data-lucide="settings" class="w-4 h-4"></i></a></div>
+      </div>
+    </aside>
+  {% endif %}
+
+  <div id="qc-toast-stack" class="qc-alert-stack" aria-live="polite" aria-relevant="additions">
+    {% for message in messages %}
+      <div class="qc-toast {% if message.tags == 'error' %}is-error{% elif message.tags == 'success' %}is-success{% else %}is-info{% endif %}" role="status" data-auto-dismiss="5500">
+        <span class="qc-toast-icon" aria-hidden="true">{% if message.tags == 'error' %}×{% elif message.tags == 'success' %}✓{% else %}i{% endif %}</span>
+        <span class="qc-toast-message">{{ message }}</span>
+        <button type="button" class="qc-toast-close" aria-label="Закрыть уведомление">×</button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <main class="qc-main {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  {% if request.path != '/' and not is_chat_page %}<footer class="qc-footer">Quick Chat <span>·</span> Ваше личное ИИ-пространство <span>·</span> <a href="{% url 'advertisers' %}">Реклама</a></footer>{% endif %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const root = document.documentElement;
+      const body = document.body;
+      const systemTheme = window.matchMedia?.('(prefers-color-scheme: light)');
+      const applyTheme = value => {
+        const theme = value === 'system' ? (systemTheme?.matches ? 'light-orange' : 'dark-orange') : value;
+        root.dataset.qcTheme = theme;
+        root.dataset.theme = theme === 'light-orange' ? 'light' : 'dark';
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.content = theme === 'light-orange' ? '#fff7ef' : theme === 'midnight' ? '#080f1d' : theme === 'graphite' ? '#101112' : theme === 'forest' ? '#08130f' : theme === 'rose' ? '#170d17' : theme === 'ocean' ? '#07151c' : '#100c09';
+        body.dataset.themeMode = value;
+      };
+      applyTheme(body.dataset.themeMode || root.dataset.qcTheme || 'dark-orange');
+      systemTheme?.addEventListener?.('change', () => {
+        if (body.dataset.themeMode === 'system') applyTheme('system');
+      });
+      document.querySelectorAll('input[name="theme"]').forEach(input => {
+        input.addEventListener('change', () => { if (input.checked) applyTheme(input.value); });
+      });
+      document.querySelectorAll('[data-appearance-setting]').forEach(input => {
+        input.addEventListener('change', () => {
+          const key = input.dataset.appearanceSetting;
+          if (key === 'animations') body.dataset.motion = input.checked ? 'on' : 'off';
+          if (key === 'glass') body.dataset.glass = input.checked ? 'on' : 'off';
+          if (key === 'compact') body.dataset.density = input.checked ? 'compact' : 'comfortable';
+          if (key === 'timestamps') body.dataset.timestamps = input.checked ? 'on' : 'off';
+        });
+      });
+      const settingsLinks = Array.from(document.querySelectorAll('.qc-settings-nav-link'));
+      const settingsSections = settingsLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+      if ('IntersectionObserver' in window && settingsSections.length) {
+        const sectionObserver = new IntersectionObserver(entries => {
+          const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          settingsLinks.forEach(link => link.classList.toggle('is-active', link.getAttribute('href') === `#${visible.target.id}`));
+        }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, .15, .35, .6] });
+        settingsSections.forEach(section => sectionObserver.observe(section));
+      }
+      // Give buttons and interactive cards a consistent tactile press state.
+      document.querySelectorAll('button, .btn, [role="button"], .qc-feature-card, .prompt-card').forEach(control => {
+        control.addEventListener('pointerdown', () => control.classList.add('qc-is-pressed'));
+        ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(name => control.addEventListener(name, () => control.classList.remove('qc-is-pressed')));
+      });
+      // Native dialogs and DaisyUI modal helpers share Escape/backdrop behaviour.
+      document.querySelectorAll('dialog').forEach(dialog => {
+        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      });
+
+      document.querySelectorAll('[data-autogrow]').forEach(el => {
+        const resize = () => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 220) + 'px'; };
+        el.addEventListener('input', resize); resize();
+      });
+      document.querySelectorAll('[data-copy-target]').forEach(btn => btn.addEventListener('click', async () => {
+        const target = document.querySelector(btn.dataset.copyTarget);
+        if (!target) return;
+        try { await navigator.clipboard.writeText(target.innerText); btn.classList.add('text-success'); btn.title = 'Скопировано'; }
+        catch (_) { btn.title = 'Не удалось скопировать'; }
+      }));
+
+      // Only one compact popover can be open at a time. Outside click and Escape close it.
+      const closeMenus = (except = null) => {
+        document.querySelectorAll('[data-menu-panel]').forEach(panel => {
+          if (panel.id === except) return;
+          panel.hidden = true;
+          document.querySelector(`[data-menu-toggle="${panel.id}"]`)?.setAttribute('aria-expanded', 'false');
+        });
+      };
+      document.querySelectorAll('[data-menu-toggle]').forEach(toggle => {
+        toggle.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const id = toggle.dataset.menuToggle;
+          const panel = document.getElementById(id);
+          if (!panel) return;
+          const willOpen = panel.hidden;
+          closeMenus(id);
+          panel.hidden = !willOpen;
+          toggle.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+      document.addEventListener('click', event => {
+        if (!event.target.closest('[data-menu-panel], [data-menu-toggle]')) closeMenus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMenus();
+      });
+      document.querySelectorAll('[data-menu-panel] a, [data-menu-panel] form').forEach(el => {
+        el.addEventListener('click', event => {
+          if (event.target.closest('a')) closeMenus();
+        });
+        el.addEventListener('submit', () => closeMenus());
+      });
+
+      // Toasts can be dismissed manually or fade out automatically.
+      const toastStack = document.getElementById('qc-toast-stack');
+      const dismissToast = toast => {
+        if (!toast || toast.dataset.closing === 'true') return;
+        toast.dataset.closing = 'true';
+        toast.classList.add('is-leaving');
+        window.setTimeout(() => toast.remove(), 220);
+      };
+      toastStack?.querySelectorAll('.qc-toast').forEach(toast => {
+        toast.querySelector('.qc-toast-close')?.addEventListener('click', () => dismissToast(toast));
+        const duration = Number(toast.dataset.autoDismiss || 5500);
+        if (duration > 0) window.setTimeout(() => dismissToast(toast), duration);
+      });
+      window.qcShowToast = (message, type = 'error', duration = 6000) => {
+        const stack = document.getElementById('qc-toast-stack');
+        if (!stack) return;
+        const toast = document.createElement('div');
+        toast.className = `qc-toast is-${['success','info','error'].includes(type) ? type : 'error'}`;
+        toast.setAttribute('role', 'status');
+        toast.dataset.autoDismiss = String(duration);
+        const icon = document.createElement('span'); icon.className = 'qc-toast-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = type === 'success' ? '✓' : type === 'info' ? 'i' : '!';
+        const text = document.createElement('span'); text.className = 'qc-toast-message'; text.textContent = String(message);
+        const close = document.createElement('button'); close.type = 'button'; close.className = 'qc-toast-close'; close.setAttribute('aria-label', 'Закрыть уведомление'); close.textContent = '×';
+        close.addEventListener('click', () => dismissToast(toast));
+        toast.append(icon, text, close); stack.append(toast);
+        if (duration > 0) window.setTimeout(() => dismissToast(toast), duration);
+      };
+
+      const drawer = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const openButton = document.getElementById('sidebar-toggle');
+      const closeButton = document.getElementById('sidebar-close');
+      const setDrawer = open => {
+        if (!drawer || !backdrop) return;
+        document.body.classList.toggle('qc-drawer-open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
+        if (open) backdrop.hidden = false;
+        else window.setTimeout(() => { backdrop.hidden = true; }, 220);
+        openButton?.setAttribute('aria-expanded', String(open));
+        if (open) closeMenus();
+      };
+      openButton?.addEventListener('click', () => setDrawer(!document.body.classList.contains('qc-drawer-open')));
+      closeButton?.addEventListener('click', () => setDrawer(false));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') setDrawer(false); });
+      drawer?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setDrawer(false)));
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
